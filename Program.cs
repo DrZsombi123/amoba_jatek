@@ -77,7 +77,7 @@ namespace Amoba
 
         private static void UjJatekIndit()
         {
-            int meret = SzamotKer("Adja meg a tabla meretet (5-30): ");
+            int meret = SzamotKer("Adja meg a tabla meretet (" + Jatek.MinMeret + "-" + Jatek.MaxMeret + "): ");
 
             if (jatek.UjJatek(meret))
             {
@@ -85,7 +85,7 @@ namespace Amoba
             }
             else
             {
-                Console.WriteLine("A tabla merete csak 5 es 30 kozott lehet.");
+                Console.WriteLine("A tabla merete csak " + Jatek.MinMeret + " es " + Jatek.MaxMeret + " kozott lehet.");
             }
         }
 

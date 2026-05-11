@@ -5,6 +5,10 @@ namespace Amoba
 {
     public class Jatek
     {
+        public const int MinMeret = 5;
+        public const int MaxMeret = 30;
+        public const int GyozelmiHossz = 5;
+
         public int meret;
         public char[,] tabla;
         public char kovetkezo;
@@ -26,7 +30,7 @@ namespace Amoba
 
         public bool UjJatek(int ujMeret)
         {
-            if (ujMeret < 5 || ujMeret > 30)
+            if (ujMeret < MinMeret || ujMeret > MaxMeret)
             {
                 return false;
             }
@@ -96,17 +100,21 @@ namespace Amoba
                 oLepesek++;
             }
 
+            if (LezarultAJatek(sorIndex, oszlopIndex, jatekos))
+            {
+                return true;
+            }
+
+            Valt();
+            utolsoUzenet = "Sikeres lepes. A(z) " + kovetkezo + " jatekos kovetkezik.";
+            return true;
+        }
+
+        private bool LezarultAJatek(int sorIndex, int oszlopIndex, char jatekos)
+        {
             if (VanGyoztes(sorIndex, oszlopIndex))
             {
-                if (jatekos == 'X')
-                {
-                    allapot = "X nyert";
-                }
-                else
-                {
-                    allapot = "O nyert";
-                }
-
+                allapot = (jatekos == 'X') ? "X nyert" : "O nyert";
                 utolsoUzenet = "A(z) " + jatekos + " jatekos nyert!";
                 return true;
             }
@@ -118,110 +126,49 @@ namespace Amoba
                 return true;
             }
 
-            if (kovetkezo == 'X')
-            {
-                kovetkezo = 'O';
-            }
-            else
-            {
-                kovetkezo = 'X';
-            }
+            return false;
+        }
 
-            utolsoUzenet = "Sikeres lepes. A(z) " + kovetkezo + " jatekos kovetkezik.";
-            return true;
+        private void Valt()
+        {
+            kovetkezo = (kovetkezo == 'X') ? 'O' : 'X';
         }
 
         public bool VanGyoztes(int sorIndex, int oszlopIndex)
         {
             char jel = tabla[sorIndex, oszlopIndex];
 
-            // Vizszintes
-            int szam = 1;
-            int aktualisSor = sorIndex;
-            int aktualisOszlop = oszlopIndex - 1;
-            while (aktualisOszlop >= 0 && tabla[aktualisSor, aktualisOszlop] == jel)
-            {
-                szam++;
-                aktualisOszlop--;
-            }
-            aktualisOszlop = oszlopIndex + 1;
-            while (aktualisOszlop < meret && tabla[aktualisSor, aktualisOszlop] == jel)
-            {
-                szam++;
-                aktualisOszlop++;
-            }
-            if (szam >= 5)
-            {
-                return true;
-            }
-
-            // Fuggoleges
-            szam = 1;
-            aktualisSor = sorIndex - 1;
-            aktualisOszlop = oszlopIndex;
-            while (aktualisSor >= 0 && tabla[aktualisSor, aktualisOszlop] == jel)
-            {
-                szam++;
-                aktualisSor--;
-            }
-            aktualisSor = sorIndex + 1;
-            while (aktualisSor < meret && tabla[aktualisSor, aktualisOszlop] == jel)
-            {
-                szam++;
-                aktualisSor++;
-            }
-            if (szam >= 5)
-            {
-                return true;
-            }
-
-            // Atlo \ (bal-felultol jobb-alulig)
-            szam = 1;
-            aktualisSor = sorIndex - 1;
-            aktualisOszlop = oszlopIndex - 1;
-            while (aktualisSor >= 0 && aktualisOszlop >= 0 && tabla[aktualisSor, aktualisOszlop] == jel)
-            {
-                szam++;
-                aktualisSor--;
-                aktualisOszlop--;
-            }
-            aktualisSor = sorIndex + 1;
-            aktualisOszlop = oszlopIndex + 1;
-            while (aktualisSor < meret && aktualisOszlop < meret && tabla[aktualisSor, aktualisOszlop] == jel)
-            {
-                szam++;
-                aktualisSor++;
-                aktualisOszlop++;
-            }
-            if (szam >= 5)
-            {
-                return true;
-            }
-
-            // Atlo / (jobb-felultol bal-alulig)
-            szam = 1;
-            aktualisSor = sorIndex - 1;
-            aktualisOszlop = oszlopIndex + 1;
-            while (aktualisSor >= 0 && aktualisOszlop < meret && tabla[aktualisSor, aktualisOszlop] == jel)
-            {
-                szam++;
-                aktualisSor--;
-                aktualisOszlop++;
-            }
-            aktualisSor = sorIndex + 1;
-            aktualisOszlop = oszlopIndex - 1;
-            while (aktualisSor < meret && aktualisOszlop >= 0 && tabla[aktualisSor, aktualisOszlop] == jel)
-            {
-                szam++;
-                aktualisSor++;
-                aktualisOszlop--;
-            }
-            if (szam >= 5)
-            {
-                return true;
-            }
+            if (SzamolIranyba(sorIndex, oszlopIndex, 0, 1, jel) >= GyozelmiHossz) return true;
+            if (SzamolIranyba(sorIndex, oszlopIndex, 1, 0, jel) >= GyozelmiHossz) return true;
+            if (SzamolIranyba(sorIndex, oszlopIndex, 1, 1, jel) >= GyozelmiHossz) return true;
+            if (SzamolIranyba(sorIndex, oszlopIndex, 1, -1, jel) >= GyozelmiHossz) return true;
 
             return false;
+        }
+
+        private int SzamolIranyba(int sorIndex, int oszlopIndex, int dSor, int dOszlop, char jel)
+        {
+            int szam = 1;
+
+            int aktualisSor = sorIndex - dSor;
+            int aktualisOszlop = oszlopIndex - dOszlop;
+            while (aktualisSor >= 0 && aktualisSor < meret && aktualisOszlop >= 0 && aktualisOszlop < meret && tabla[aktualisSor, aktualisOszlop] == jel)
+            {
+                szam++;
+                aktualisSor -= dSor;
+                aktualisOszlop -= dOszlop;
+            }
+
+            aktualisSor = sorIndex + dSor;
+            aktualisOszlop = oszlopIndex + dOszlop;
+            while (aktualisSor >= 0 && aktualisSor < meret && aktualisOszlop >= 0 && aktualisOszlop < meret && tabla[aktualisSor, aktualisOszlop] == jel)
+            {
+                szam++;
+                aktualisSor += dSor;
+                aktualisOszlop += dOszlop;
+            }
+
+            return szam;
         }
 
         public int UresMezok()

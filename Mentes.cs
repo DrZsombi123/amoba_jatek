@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 
 namespace Amoba
 {
@@ -17,21 +16,24 @@ namespace Amoba
                     Directory.CreateDirectory(mappa);
                 }
 
-                StreamWriter sw = new StreamWriter(utvonal);
-
-                sw.WriteLine("meret;" + jatek.meret);
-                sw.WriteLine("kovetkezo;" + jatek.kovetkezo);
-                sw.WriteLine("allapot;" + jatek.allapot);
-                sw.WriteLine("xLepesek;" + jatek.xLepesek);
-                sw.WriteLine("oLepesek;" + jatek.oLepesek);
+                string[] sorok = new string[5 + jatek.meret];
+                sorok[0] = "meret;" + jatek.meret;
+                sorok[1] = "kovetkezo;" + jatek.kovetkezo;
+                sorok[2] = "allapot;" + jatek.allapot;
+                sorok[3] = "xLepesek;" + jatek.xLepesek;
+                sorok[4] = "oLepesek;" + jatek.oLepesek;
 
                 for (int sorIndex = 0; sorIndex < jatek.meret; sorIndex++)
                 {
-                    string sor = "sor;" + string.Join(";", Enumerable.Range(0, jatek.meret).Select(oszlop => jatek.tabla[sorIndex, oszlop]));
-                    sw.WriteLine(sor);
+                    string sor = "sor";
+                    for (int oszlop = 0; oszlop < jatek.meret; oszlop++)
+                    {
+                        sor += ";" + jatek.tabla[sorIndex, oszlop];
+                    }
+                    sorok[5 + sorIndex] = sor;
                 }
 
-                sw.Close();
+                File.WriteAllLines(utvonal, sorok);
                 return true;
             }
             catch (Exception hiba)
@@ -52,9 +54,29 @@ namespace Amoba
             try
             {
                 string[] sorok = File.ReadAllLines(utvonal);
+
+                if (sorok.Length < 5)
+                {
+                    Console.WriteLine("Serult mentesi fajl: nincs eleg fejlec.");
+                    return null;
+                }
+
                 Jatek jatek = new Jatek();
 
                 jatek.meret = int.Parse(sorok[0].Split(';')[1]);
+
+                if (jatek.meret < Jatek.MinMeret || jatek.meret > Jatek.MaxMeret)
+                {
+                    Console.WriteLine("Serult mentesi fajl: ervenytelen tabla meret.");
+                    return null;
+                }
+
+                if (sorok.Length < 5 + jatek.meret)
+                {
+                    Console.WriteLine("Serult mentesi fajl: hianyoznak a tabla sorai.");
+                    return null;
+                }
+
                 jatek.tabla = new char[jatek.meret, jatek.meret];
                 jatek.kovetkezo = sorok[1].Split(';')[1][0];
                 jatek.allapot = sorok[2].Split(';')[1];
@@ -64,6 +86,12 @@ namespace Amoba
                 for (int sorIndex = 0; sorIndex < jatek.meret; sorIndex++)
                 {
                     string[] reszek = sorok[5 + sorIndex].Split(';');
+
+                    if (reszek.Length < jatek.meret + 1)
+                    {
+                        Console.WriteLine("Serult mentesi fajl: hianyos sor a tablan.");
+                        return null;
+                    }
 
                     for (int oszlop = 0; oszlop < jatek.meret; oszlop++)
                     {
