@@ -9,7 +9,7 @@ namespace Amoba
         public const int MaxMeret = 30;
         public const int GyozelmiHossz = 5;
 
-        public int meret;
+        public int meret; // aktuális
         public char[,] tabla;
         public char kovetkezo;
         public string allapot;
@@ -138,10 +138,10 @@ namespace Amoba
         {
             char jel = tabla[sorIndex, oszlopIndex];
 
-            if (SzamolIranyba(sorIndex, oszlopIndex, 0, 1, jel) >= GyozelmiHossz) return true;
-            if (SzamolIranyba(sorIndex, oszlopIndex, 1, 0, jel) >= GyozelmiHossz) return true;
-            if (SzamolIranyba(sorIndex, oszlopIndex, 1, 1, jel) >= GyozelmiHossz) return true;
-            if (SzamolIranyba(sorIndex, oszlopIndex, 1, -1, jel) >= GyozelmiHossz) return true;
+            if (SzamolIranyba(sorIndex, oszlopIndex, 0, 1, jel) >= GyozelmiHossz) return true;  // vízszintes (jobbra/balra)
+            if (SzamolIranyba(sorIndex, oszlopIndex, 1, 0, jel) >= GyozelmiHossz) return true;  // függőleges (lefelé/fölfelé)
+            if (SzamolIranyba(sorIndex, oszlopIndex, 1, 1, jel) >= GyozelmiHossz) return true;  // átló (jobbra-le / balra-fel)
+            if (SzamolIranyba(sorIndex, oszlopIndex, 1, -1, jel) >= GyozelmiHossz) return true; // másik átló (balra-le / jobbra-fel)
 
             return false;
         }

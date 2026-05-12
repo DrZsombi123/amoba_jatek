@@ -1,6 +1,6 @@
 # Amoba jatek
 
-Ez egy C# konzolos amoba beadando program. A jatek ket jatekosra keszult: az egyik jatekos `X`, a masik `O` jelet rak a tablara.
+Ez egy C# WPF amoba beadando program. A jatek ket jatekosra keszult: az egyik jatekos `X`, a masik `O` jelet rak a tablara.
 
 ## Inditas
 
@@ -8,15 +8,11 @@ Ez egy C# konzolos amoba beadando program. A jatek ket jatekosra keszult: az egy
 dotnet run
 ```
 
-## Menupontok
+## Felulet
 
-- `1 Uj jatek`: tabla meretenek bekerese.
-- `2 Jatek mentese`: az aktualis allas mentese CSV fajlba.
-- `3 Jatek betoltese`: mentett allas betoltese CSV fajlbol.
-- `4 X lepes`: X jel lerakasa.
-- `5 O lepes`: O jel lerakasa.
-- `6 Statisztika`: informaciok az aktualis jatekrol.
-- `0 Kilepes`: program bezarasa.
+- Bal oldalt lehet uj jatekot inditani, menteni, betolteni es statisztikat kerni.
+- Kozepen lathato a kattinthato `N x N` tabla.
+- Alul a statuszsor mutatja a kovetkezo jatekost, a nyertest vagy a hiba uzenetet.
 
 ## Szabalyok
 
